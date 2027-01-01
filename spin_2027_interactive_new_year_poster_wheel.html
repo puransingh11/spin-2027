@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spin 2027 — PURAN SINGH DIGITAL</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandPurple: '#6C41E5',
+            brandPurpleDark: '#5932C7',
+            brandCream: '#FAF9F5',
+            brandYellow: '#FCD12A',
+            brandInk: '#1A1A1A',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #6C41E5;
+      color: #1A1A1A;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    /* Crisp card hover lift */
+    .month-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .month-card:hover {
+      transform: translateY(-4px);
+    }
+    /* Wheel transition */
+    #wheel-rotor {
+      transition: transform 4.2s cubic-bezier(0.12, 0.85, 0.14, 1);
+      transform-origin: center center;
+    }
+    /* Subtle marquee glow */
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .marquee-dot-alt {
+      animation: dotPulse 1.6s ease-in-out infinite;
+    }
+    .marquee-dot-alt:nth-child(even) {
+      animation-delay: 0.8s;
+    }
+    /* Stamp perforated edge effect */
+    .stamp-edge {
+      background-image: radial-gradient(circle at 0 4px, transparent 3px, #ffffff 3.5px);
+      background-size: 8px 8px;
+    }
+    /* Result card entrance */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-brandPurple antialiased selection:bg-brandYellow selection:text-brandInk">
+
+  <!-- OUTER FRAME -->
+  <div class="mx-auto max-w-5xl px-3 sm:px-6 pt-4 sm:pt-8 pb-0">
+
+    <!-- =========================================================
+         SECTION 1: ILLUSTRATED CALENDAR GRID HEADER
+         ========================================================= -->
+    <section class="bg-brandCream rounded-t-sm sm:rounded-t-md shadow-2xl px-4 sm:px-8 md:px-10 pt-6 sm:pt-9 pb-8 sm:pb-10">
+      <!-- 12 Month Illustrated Poster Grid -->
+      <div
+        id="calendar-grid"
+        class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-3.5 gap-y-6 sm:gap-x-4 sm:gap-y-7"
+      >
+        <!-- Populated dynamically from the shared inline SVG data store -->
+      </div>
+
+      <!-- "HAPPY NEW year 2027" Headline -->
+      <div class="mt-9 sm:mt-11 flex flex-wrap items-baseline justify-center gap-x-4 sm:gap-x-6 gap-y-1 text-center select-none">
+        <span class="text-xs sm:text-sm md:text-base font-bold tracking-[0.28em] uppercase text-brandInk">
+          HAPPY NEW
+        </span>
+        <span class="font-serif-display text-6xl sm:text-7xl md:text-[5.5rem] font-bold leading-none tracking-tight text-brandInk -mb-1">
+          year
+        </span>
+        <span class="text-xs sm:text-sm md:text-base font-bold tracking-[0.28em] text-brandInk">
+          2027
+        </span>
+      </div>
+    </section>
+  </div>
+
+  <!-- =========================================================
+       SECTION 2: INTERACTIVE SPIN THE WHEEL (FULL-BLEED PURPLE)
+       ========================================================= -->
+  <section id="wheel-section" class="w-full bg-brandPurple py-12 sm:py-16 md:py-20 px-4 sm:px-6">
+    <div class="mx-auto max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+      <!-- Left: Spinning Wheel -->
+      <div class="lg:col-span-6 flex flex-col items-center justify-center">
+        <div
+          class="relative w-full max-w-[360px] sm:max-w-[430px] aspect-square select-none cursor-pointer group"
+          id="wheel-container"
+          title="Click to spin the wheel!"
+        >
+          <!-- Pointer Triangle at Top -->
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1 z-20 drop-shadow-md pointer-events-none">
+            <svg viewBox="0 0 44 46" class="w-9 h-9 sm:w-11 sm:h-11">
+              <polygon points="4,4 40,4 22,42" fill="#FCD12A" stroke="#1A1A1A" stroke-width="3.2" stroke-linejoin="round" />
+            </svg>
+          </div>
+
+          <!-- Wheel SVG -->
+          <svg
+            id="wheel-svg"
+            viewBox="0 0 500 500"
+            class="w-full h-full drop-shadow-2xl"
+            role="img"
+            aria-label="Interactive 2027 spinning wheel with 12 data chart themes"
+          >
+            <!-- Outer Black Rim -->
+            <circle cx="250" cy="250" r="244" fill="#1A1A1A" />
+            <!-- Marquee Yellow Dots -->
+            <g id="marquee-dots"></g>
+            <!-- Rotating Inner Wedges -->
+            <g id="wheel-rotor">
+              <g id="wheel-wedges"></g>
+            </g>
+            <!-- Inner Rim Ring -->
+            <circle cx="250" cy="250" r="222" fill="none" stroke="#1A1A1A" stroke-width="3" />
+            <!-- Center Hub -->
+            <circle cx="250" cy="250" r="56" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="4" />
+            <circle cx="250" cy="250" r="49" fill="none" stroke="#1A1A1A" stroke-width="1.2" opacity="0.25" />
+            <text
+              x="250"
+              y="261"
+              text-anchor="middle"
+              font-family="Playfair Display, Georgia, serif"
+              font-size="34"
+              font-weight="700"
+              fill="#1A1A1A"
+            >
+              2027
+            </text>
+          </svg>
+        </div>
+
+        <p class="mt-4 text-xs sm:text-sm text-white/80 font-medium tracking-wide">
+          Tap the wheel or click <span class="underline decoration-brandYellow underline-offset-2">Spin again</span> to plot your year
+        </p>
+      </div>
+
+      <!-- Right: Result Card -->
+      <div class="lg:col-span-6">
+        <div
+          id="result-card"
+          class="bg-brandCream rounded-sm shadow-2xl p-6 sm:p-8 md:p-9 border border-black/5"
+        >
+          <!-- Mini Preview + Title -->
+          <div class="flex items-center gap-5 sm:gap-6 mb-6">
+            <div
+              id="result-preview"
+              class="w-24 h-28 sm:w-28 sm:h-32 shrink-0 rounded-sm overflow-hidden shadow-sm border border-black/5"
+            >
+              <!-- Populated dynamically -->
+            </div>
+            <div>
+              <p class="text-sm sm:text-base font-medium text-[#333333] mb-1">
+                Your 2027 is a
+              </p>
+              <h3
+                id="result-title"
+                class="font-serif-display text-3xl sm:text-4xl md:text-[2.6rem] font-bold leading-tight text-brandInk"
+              >
+                cluster map
+              </h3>
+            </div>
+          </div>
+
+          <!-- Fortune / Interpretation -->
+          <p
+            id="result-fortune"
+            class="text-base sm:text-[17px] leading-relaxed text-[#222222] pb-6 border-b border-black/15"
+          >
+            You'll find your people, and the work gets lighter when you do.
+          </p>
+
+          <!-- Default First Point -->
+          <div class="mt-5 mb-5">
+            <p class="text-sm sm:text-[15px] font-bold text-brandInk mb-1">
+              Your first point
+            </p>
+            <p id="result-challenge" class="text-sm sm:text-[15px] text-[#333333]">
+              Message one teammate you haven't spoken to yet.
+            </p>
+          </div>
+
+          <!-- Custom Input -->
+          <div class="mb-6">
+            <label
+              for="custom-point-input"
+              class="block text-sm font-bold text-brandInk mb-2"
+            >
+              Or name your own first point for 2027
+            </label>
+            <input
+              id="custom-point-input"
+              type="text"
+              maxlength="120"
+              placeholder="Finish my first ML project"
+              class="w-full px-4 py-3 text-sm sm:text-base bg-white border-2 border-brandInk rounded-sm placeholder:text-[#888888] focus:outline-none focus:ring-2 focus:ring-brandPurple focus:border-brandPurple transition"
+            />
+            <p class="mt-1.5 text-xs text-[#666666]">
+              Goes on your card only. It isn't sent to anyone.
+            </p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              id="make-card-btn"
+              type="button"
+              class="flex-1 sm:flex-none px-7 py-3 rounded-full bg-brandYellow hover:brightness-95 active:scale-[0.98] text-brandInk font-bold text-sm sm:text-[15px] shadow-md transition cursor-pointer"
+            >
+              Make my card
+            </button>
+            <button
+              id="spin-again-btn"
+              type="button"
+              class="flex-1 sm:flex-none px-7 py-3 rounded-full bg-white hover:bg-[#f2f0ea] active:scale-[0.98] text-brandInk border-2 border-brandInk font-bold text-sm sm:text-[15px] transition cursor-pointer"
+            >
+              Spin again
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Footer -->
+    <footer class="mx-auto max-w-5xl mt-12 text-center text-xs text-white/70">
+      PURAN SINGH DIGITAL &middot; Made with curiosity, maths &amp; code &middot; Happy New Year 2027
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       SECTION 3: SHAREABLE CARD MODAL ("Make my card")
+       ========================================================= -->
+  <div
+    id="card-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-heading"
+  >
+    <div class="bg-brandCream w-full max-w-xl rounded-md shadow-2xl overflow-hidden border-2 border-brandInk animate-fade-up">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 sm:px-6 py-4 bg-brandPurple text-white">
+        <h4 id="modal-heading" class="font-serif-display text-xl font-bold">
+          Your 2027 Card
+        </h4>
+        <button
+          id="close-modal-x"
+          type="button"
+          class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold text-lg leading-none cursor-pointer"
+          aria-label="Close modal"
+        >
+          &times;
+        </button>
+      </div>
+
+      <!-- Canvas Preview of Shareable Card -->
+      <div class="p-5 sm:p-6 bg-[#EFECE4] flex flex-col items-center">
+        <canvas
+          id="share-card-canvas"
+          width="1080"
+          height="640"
+          class="w-full h-auto rounded-sm shadow-lg border border-black/10 bg-white"
+        ></canvas>
+      </div>
+
+      <!-- Modal Actions -->
+      <div class="px-5 sm:px-6 py-4 bg-brandCream flex flex-wrap items-center justify-end gap-3 border-t border-black/10">
+        <button
+          id="close-modal-btn"
+          type="button"
+          class="px-5 py-2.5 rounded-full bg-white border-2 border-brandInk text-brandInk font-bold text-sm hover:bg-[#f2f0ea] transition cursor-pointer"
+        >
+          Close
+        </button>
+        <button
+          id="download-card-btn"
+          type="button"
+          class="px-6 py-2.5 rounded-full bg-brandYellow hover:brightness-95 text-brandInk font-bold text-sm shadow-md transition inline-flex items-center gap-2 cursor-pointer"
+        >
+          <svg viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
+            <path d="M10.75 2.75a.75.75 0 00-1.5 0v8.614L6.295 8.235a.75.75 0 10-1.09 1.03l4.25 4.5a.75.75 0 001.09 0l4.25-4.5a.75.75 0 00-1.09-1.03l-2.955 3.129V2.75z" />
+            <path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" />
+          </svg>
+          Download Card (PNG)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC
+       ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. DATA: 12 MONTHS & BESPOKE INLINE SVG ILLUSTRATIONS
+    // ---------------------------------------------------------
+    const CHARTS = [
+      {
+        id: 'jan',
+        month: 'january',
+        short: 'jan',
+        label: 'scatter plot',
+        title: 'scatter plot',
+        bg: '#79C4E8',
+        fortune: 'Your scattered experiments will line up into a clear upward trend.',
+        challenge: 'Log one small daily win for 7 days and spot the pattern.',
+        svg: `
+          <svg viewBox="0 0 120 144" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block">
+            <rect width="120" height="144" fill="#79C4E8"/>
+            <path d="M0,126 Q30,118 60,128 T120,122 L120,144 L0,144 Z" fill="#F9EBD0"/>
+            <!-- Kites flying diagonally like a scatter plot -->
+            <g stroke="#2B2B2B" stroke-width="1" fill="none">
+              <path d="M18,108 Q16,118 20,124"/>
+              <path d="M30,96 Q28,106 33,112"/>
+              <path d="M44,98 Q42,108 46,114"/>
+              <path d="M58,68 Q56,78 60,84"/>
+              <path d="M68,62 Q66,72 70,78"/>
+              <path d="M80,52 Q78,62 82,68"/>
+              <path d="M92,46 Q90,56 94,62"/>
+              <path d="M102,28 Q100,38 104,44"/>
+            </g>
+            <polygon points="18,92 26,102 18,112 10,102" fill="#E83E3A"/>
+            <polygon points="30,78 40,89 30,100 20,89" fill="#6B3FA0"/>
+            <polygon points="38,85 45,93 38,101 31,93" fill="#FCD12A"/>
+            <polygon points="46,88 53,96 46,104 39,96" fill="#FFFFFF"/>
+            <polygon points="56,50 66,61 56,72 46,61" fill="#2A2E6E"/>
+            <polygon points="65,42 74,52 65,62 56,52" fill="#E83E3A"/>
+            <polygon points="75,38 83,47 75,56 67,47" fill="#FCD12A"/>
+            <polygon points="88,30 99,42 88,54 77,42" fill="#FFFFFF"/>
+            <polygon points="100,14 109,24 100,34 91,24" fill="#E83E3A"/>
+            <polygon points="94,8 100,15 94,22 88,15" fill="#2A2E6E"/>
+          </svg>
+        `,
+      },
+      {
+        id: 'feb',
+        month: 'february',
+        short: 'feb',
+        label: 'bell curve',
+        title: 'bell curve',
+        bg: '#F7B7A6',
+        fortune: 'You will find calm balance at the peak of your effort this year.',
+        challenge: 'Take one quiet evening off every week to recharge.',
+        svg: `
+          <svg viewBox="0 0 120 144" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block">
+            <rect width="120" height="144" fill="#F7B7A6"/>
+            <circle cx="60" cy="52" r="28" fill="#FCD12A"/>
+            <!-- Normal distribution hill -->
+            <path d="M0,144 L0,126 C18,122 28,96 38,68 C46,46 52,38 60,38 C68,38 74,46 82,68 C92,96 102,122 120,126 L120,144 Z" fill="#1F8A56"/>
+            <g stroke="#FFFFFF" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.85">
+              <line x1="60" y1="38" x2="60" y2="144"/>
+              <line x1="44" y1="62" x2="44" y2="144"/>
+              <line x1="76" y1="62" x2="76" y2="144"/>
+              <line x1="28" y1="98" x2="28" y2="144"/>
+              <line x1="92" y1="98" x2="92" y2="144"/>
+            </g>
+          </svg>
+        `,
+      },
+      {
+        id: 'mar',
+        month: 'march',
+        short: 'mar',
+        label: 'clusters',
+        title: 'cluster map',
+        bg: '#FBF2DC',
+        fortune: "You'll find your people, and the work gets lighter when you do.",
+        challenge: "Message one teammate you haven't spoken to yet.",
+        svg: `
+          <svg viewBox="0 0 120 144" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block">
+            <rect width="120" height="144" fill="#FBF2DC"/>
+            <!-- Magenta Cluster -->
+            <circle cx="38" cy="40" r="24" fill="none" stroke="#E03A8C" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <g fill="#E03A8C">
+              <circle cx="29" cy="34" r="3.5"/><circle cx="38" cy="30" r="2.8"/><circle cx="46" cy="38" r="4"/>
+              <circle cx="34" cy="46" r="3.2"/><circle cx="43" cy="48" r="2.5"/><circle cx="26" cy="42" r="2.2"/>
+              <circle cx="37" cy="38" r="4.5"/><circle cx="48" cy="28" r="2"/>
+            </g>
+            <!-- Orange Cluster -->
+            <circle cx="84" cy="74" r="25" fill="none" stroke="#EC8A1E" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <g fill="#EC8A1E">
+              <circle cx="78" cy="68" r="4"/><circle cx="89" cy="64" r="3"/><circle cx="94" cy="76" r="3.5"/>
+              <circle cx="80" cy="82" r="3.2"/><circle cx="72" cy="76" r="2.5"/><circle cx="87" cy="74" r="4.2"/>
+              <circle cx="84" cy="58" r="2.2"/><circle cx="92" cy="88" r="2.5"/>
+            </g>
+            <!-- Purple Cluster -->
+            <circle cx="44" cy="112" r="24" fill="none" stroke="#6C41E5" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <g fill="#6C41E5">
+              <circle cx="36" cy="108" r="3.5"/><circle cx="46" cy="102" r="3"/><circle cx="54" cy="112" r="4"/>
+              <circle cx="40" cy="120" r="3"/><circle cx="48" cy="118" r="2.6"/><circle cx="32" cy="118" r="2.2"/>
+              <circle cx="44" cy="112" r="4.2"/><circle cx="56" cy="102" r="2"/>
+            </g>
+          </svg>
+        `,
+      },
+      {
+        id: 'apr',
+        month: 'april',
+        short: 'apr',
+        label: 'decision tree',
+        title: 'decision tree',
+        bg: '#FFE36E',
+        fortune: 'Every bold branch you take opens a more rewarding path ahead.',
+        challenge: 'Say yes to one unfamiliar topic or side-project this month.',
+        svg: `
+          <svg viewBox="0 0 120 144" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block">
+            <rect width="120" height="144" fill="#FFE36E"/>
+            <rect x="0" y="130" width="120" height="14" fill="#1F8A56"/>
+            <!-- Branching Tree -->
+            <g stroke="#7A491E" stroke-linecap="round" fill="none">
+              <line x1="60" y1="130" x2="60" y2="88" stroke-width="7"/>
+              <line x1="60" y1="88" x2="32" y2="54" stroke-width="5"/>
+              <line x1="60" y1="88" x2="88" y2="54" stroke-width="5"/>
+              <line x1="32" y1="54" x2="18" y2="34" stroke-width="3.2"/>
+              <line x1="32" y1="54" x2="46" y2="34" stroke-width="3.2"/>
+              <line x1="88" y1="54" x2="74" y2="34" stroke-width="3.2"/>
+              <line x1="88" y1="54" x2="102" y2="34" stroke-width="3.2"/>
+            </g>
+            <!-- Leaves -->
+            <g fill="#1F8A56">
+              <circle cx="16" cy="30" r="7"/><circle cx="28" cy="30" r="6"/><circle cx="46" cy="30" r="7"/>
+              <circle cx="60" cy="28" r="6"/><circle cx="74" cy="30" r="7"/><circle cx="90" cy="30" r="6"/>
+              <circle cx="104" cy="30" r="7"/>
+            </g>
+            <!-- Orange fruits -->
+            <g fill="#EC6A1E">
+              <circle cx="18" cy="40" r="4"/><circle cx="46" cy="40" r="4"/>
+              <circle cx="74" cy="40" r="4"/><circle cx="102" cy="40" r="4"/>
+            </g>
+          </svg>
+        `,
+      },
+      {
+        id: 'may',
+        month: 'may',
+        short: 'may',
+        label: 'heat map',
+        title: 'heat map',
+        bg: '#E85B2A',
+        fortune: 'Your brightest focus will naturally draw the best opportunities.',
+        challenge: 'Block 90 distraction-free minutes on your highest-value goal.',
+        svg: `
+          <svg viewBox="0 0 120 144" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block">
+            <rect width="120" height="144" fill="#D93D26"/>
+            <rect x="0" y="0" width="60" height="60" fill="#E86526" opacity="0.85"/>
+            <rect x="40" y="0" width="80" height="72" fill="#F29124" opacity="0.75"/>
+            <rect x="18" y="24" width="86" height="86" fill="#F8BC2A" opacity="0.72"/>
+            <rect x="48" y="34" width="54" height="58" fill="#FCE068" opacity="0.85"/>
+            <rect x="0" y="64" width="54" height="80" fill="#C42B22" opacity="0.65"/>
+            <rect x="34" y="88" width="86" height="56" fill="#E55824" opacity="0.7"/>
+            <rect x="58" y="42" width="32" height="32" fill="#FFF3A6" opacity="0.9"/>
+            <rect x="0" y="108" width="44" height="36" fill="#A61F22" opacity="0.8"/>
+          </svg>
+        `,
+      },
+      {
+        id: 'jun',
+        month: 'june',
+        short: 'jun',
+        label: 'bar chart',
+        title: 'bar chart',
+        bg: '#2359A8',
+        fortune: 'Steady, measurable progress will stack up higher than you expect.',
+        challenge: 'Ship one small project before it feels 100% perfect.',
+        svg: `
+          <svg viewBox="0 0 120 144" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block">
+            <rect width="120" height="144" fill="#2359A8"/>
+            <!-- Cloud -->
+            <g fill="#FFFFFF">
+              <circle cx="38" cy="34" r="18"/>
+              <circle cx="58" cy="28" r="22"/>
+              <circle cx="80" cy="35" r="17"/>
+              <rect x="28" y="32" width="60" height="20" rx="10"/>
+            </g>
+            <!-- Raindrop Bars -->
+            <g fill="#8AD4F5">
+              <rect x="24" y="58" width="8" height="36" rx="4"/>
+              <rect x="40" y="58" width="8" height="56" rx="4"/>
+              <rect x="56" y="58" width="8" height="68" rx="4"/>
+              <rect x="72" y="58" width="8" height="44" rx="4"/>
+              <rect x="88" y="58" width="8" height="62" rx="4"/>
+            </g>
+            <!-- Wavy water -->
+            <path d="M0,126 Q20,116 40,126 T80,126 T120,126 L120,144 L0,144 Z" fill="#3E8ED0"/>
+          </svg>
+        `,
+      },
+      {
+        id: 'jul',
+        month: 'july',
+        short: 'jul',
+        label: 'area chart',
+        title: 'area chart',
+        bg: '#CBE8DD',
+        fortune: 'Every climb you make this year builds lasting ground beneath you.',
+        challenge: 'Write a 3-line summary of what you learned at the end of each week.',
+        svg: `
+          <svg viewBox="0 0 120 144" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block">
+            <rect width="120" height="144" fill="#CBE8DD"/>
+            <!-- Layered green area mountains -->
+            <path d="M0,96 L32,68 L62,84 L92,56 L120,76 L120,144 L0,144 Z" fill="#52A374"/>
+            <path d="M0,112 L42,82 L76,104 L106,78 L120,90 L120,144 L0,144 Z" fill="#2A7A4E"/>
+            <path d="M0,126 L28,108 L64,122 L98,98 L120,114 L120,144 L0,144 Z" fill="#175232"/>
+            <!-- Line chart overlay -->
+            <polyline points="0,58 28,36 52,54 80,26 102,44 120,30" fill="none" stroke="#222552" stroke-width="3"/>
+            <g fill="#FFFFFF" stroke="#222552" stroke-width="2.6">
+              <circle cx="28" cy="36" r="4.5"/>
+              <circle cx="52" cy="54" r="4.5"/>
+              <circle cx="80" cy="26" r="4.5"/>
+              <circle cx="102" cy="44" r="4.5"/>
+            </g>
+          </svg>
+        `,
+      },
+      {
+        id: 'aug',
+        month: 'august',
+        short: 'aug',
+        label: 'neural network',
+        title: 'neural network',
+        bg: '#6C41E5',
+        fortune: 'Unexpected connections will spark your sharpest ideas in 2027.',
+        challenge: 'Connect two skills from different courses into one mini demo.',
+        svg: `
+          <svg viewBox="0 0 120 144" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block">
+            <rect width="120" height="144" fill="#6C41E5"/>
+            <!-- Interconnecting Synapses -->
+            <g stroke="#FCD12A" stroke-width="1.6" opacity="0.8">
+              <line x1="22" y1="36" x2="60" y2="26"/><line x1="22" y1="36" x2="60" y2="58"/><line x1="22" y1="36" x2="60" y2="90"/>
+              <line x1="22" y1="72" x2="60" y2="26"/><line x1="22" y1="72" x2="60" y2="58"/><line x1="22" y1="72" x2="60" y2="90"/><line x1="22" y1="72" x2="60" y2="120"/>
+              <line x1="22" y1="108" x2="60" y2="58"/><line x1="22" y1="108" x2="60" y2="90"/><line x1="22" y1="108" x2="60" y2="120"/>
+              <line x1="60" y1="26" x2="98" y2="48"/><line x1="60" y1="26" x2="98" y2="96"/>
+              <line x1="60" y1="58" x2="98" y2="48"/><line x1="60" y1="58" x2="98" y2="96"/>
+              <line x1="60" y1="90" x2="98" y2="48"/><line x1="60" y1="90" x2="98" y2="96"/>
+              <line x1="60" y1="120" x2="98" y2="48"/><line x1="60" y1="120" x2="98" y2="96"/>
+            </g>
+            <!-- Flower-like Nodes -->
+            <g>
+              <circle cx="22" cy="36" r="10" fill="#FCD12A"/><circle cx="22" cy="36" r="5.5" fill="#E83E3A"/>
+              <circle cx="22" cy="72" r="10" fill="#FCD12A"/><circle cx="22" cy="72" r="5.5" fill="#E83E3A"/>
+              <circle cx="22" cy="108" r="10" fill="#FCD12A"/><circle cx="22" cy="108" r="5.5" fill="#E83E3A"/>
+              <circle cx="60" cy="26" r="10" fill="#FCD12A"/><circle cx="60" cy="26" r="5.5" fill="#E83E3A"/>
+              <circle cx="60" cy="58" r="10" fill="#FCD12A"/><circle cx="60" cy="58" r="5.5" fill="#E83E3A"/>
+              <circle cx="60" cy="90" r="10" fill="#FCD12A"/><circle cx="60" cy="90" r="5.5" fill="#E83E3A"/>
+              <circle cx="60" cy="120" r="10" fill="#FCD12A"/><circle cx="60" cy="120" r="5.5" fill="#E83E3A"/>
+              <circle cx="98" cy="48" r="10" fill="#FCD12A"/><circle cx="98" cy="48" r="5.5" fill="#E83E3A"/>
+              <circle cx="98" cy="96" r="10" fill="#FCD12A"/><circle cx="98" cy="96" r="5.5" fill="#E83E3A"/>
+            </g>
+          </svg>
+        `,
+      },
+      {
+        id: 'sep',
+        month: 'september',
+        short: 'sep',
+        label: 'gradient descent',
+        title: 'gradient descent',
+        bg: '#EDA040',
+        fortune: 'Small, patient adjustments will carry you straight to the minimum.',
+        challenge: 'Revisit one tough concept from last term and improve it by 10%.',
+        svg: `
+          <svg viewBox="0 0 120 144" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block">
+            <rect width="120" height="144" fill="#E89235"/>
+            <circle cx="72" cy="82" r="68" fill="#F2AE4B"/>
+            <circle cx="72" cy="82" r="50" fill="#F7C76E"/>
+            <circle cx="72" cy="82" r="32" fill="#FCE09B"/>
+            <circle cx="72" cy="82" r="16" fill="#FFF4CF"/>
+            <!-- Zig-zag descent path -->
+            <polyline points="20,22 46,34 38,56 64,62 56,78 72,82" fill="none" stroke="#1E2B4D" stroke-width="2.6"/>
+            <g fill="#1E2B4D">
+              <circle cx="20" cy="22" r="4"/>
+              <circle cx="46" cy="34" r="3.5"/>
+              <circle cx="38" cy="56" r="3.5"/>
+              <circle cx="64" cy="62" r="3.5"/>
+              <circle cx="56" cy="78" r="3.5"/>
+            </g>
+            <!-- Target minimum dot -->
+            <circle cx="72" cy="82" r="6.5" fill="#E83E3A"/>
+          </svg>
+        `,
+      },
+      {
+        id: 'oct',
+        month: 'october',
+        short: 'oct',
+        label: 'polar chart',
+        title: 'polar chart',
+        bg: '#B8283B',
+        fortune: 'Your energy radiates outward—this is a year to shine visibly.',
+        challenge: 'Share one thing you built publicly with your peers or online.',
+        svg: `
+          <svg viewBox="0 0 120 144" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block">
+            <rect width="120" height="144" fill="#B8283B"/>
+            <g transform="translate(60,72)" stroke-linecap="round">
+              <line x1="0" y1="0" x2="0" y2="-48" stroke="#FCD12A" stroke-width="6"/>
+              <line x1="0" y1="0" x2="0" y2="48" stroke="#FCD12A" stroke-width="6"/>
+              <line x1="0" y1="0" x2="-48" y2="0" stroke="#FCD12A" stroke-width="6"/>
+              <line x1="0" y1="0" x2="48" y2="0" stroke="#FCD12A" stroke-width="6"/>
+              <line x1="0" y1="0" x2="32" y2="-32" stroke="#79C4E8" stroke-width="5"/>
+              <line x1="0" y1="0" x2="-32" y2="32" stroke="#79C4E8" stroke-width="5"/>
+              <line x1="0" y1="0" x2="-32" y2="-32" stroke="#FCE7B2" stroke-width="5"/>
+              <line x1="0" y1="0" x2="32" y2="32" stroke="#FCE7B2" stroke-width="5"/>
+              <line x1="0" y1="0" x2="18" y2="-38" stroke="#F47983" stroke-width="4.5"/>
+              <line x1="0" y1="0" x2="-18" y2="38" stroke="#F47983" stroke-width="4.5"/>
+              <line x1="0" y1="0" x2="-38" y2="18" stroke="#F47983" stroke-width="4.5"/>
+              <line x1="0" y1="0" x2="38" y2="-18" stroke="#F47983" stroke-width="4.5"/>
+              <circle cx="0" cy="0" r="10" fill="#FCD12A" stroke="#1A1A1A" stroke-width="2.5"/>
+              <circle cx="0" cy="0" r="4" fill="#E83E3A"/>
+            </g>
+          </svg>
+        `,
+      },
+      {
+        id: 'nov',
+        month: 'november',
+        short: 'nov',
+        label: 'pictogram',
+        title: 'pictogram',
+        bg: '#1C2254',
+        fortune: 'Small moments of consistency will light up the whole year.',
+        challenge: 'Help one learner debug a problem they are stuck on.',
+        svg: `
+          <svg viewBox="0 0 120 144" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block">
+            <rect width="120" height="144" fill="#1C2254"/>
+            <!-- Staircase of glowing diyas -->
+            <defs>
+              <g id="diya">
+                <path d="M-9,0 C-9,6 9,6 9,0 Z" fill="#E87A2A"/>
+                <path d="M0,-12 C4,-6 3,-2 0,-2 C-3,-2 -4,-6 0,-12 Z" fill="#FCD12A"/>
+              </g>
+            </defs>
+            <!-- Column 1 (1 diya) -->
+            <use href="#diya" x="20" y="122"/>
+            <!-- Column 2 (2 diyas) -->
+            <use href="#diya" x="46" y="122"/>
+            <use href="#diya" x="46" y="96"/>
+            <!-- Column 3 (4 diyas) -->
+            <use href="#diya" x="72" y="122"/>
+            <use href="#diya" x="72" y="96"/>
+            <use href="#diya" x="72" y="70"/>
+            <use href="#diya" x="72" y="44"/>
+            <!-- Column 4 (3 diyas) -->
+            <use href="#diya" x="98" y="122"/>
+            <use href="#diya" x="98" y="96"/>
+            <use href="#diya" x="98" y="70"/>
+          </svg>
+        `,
+      },
+      {
+        id: 'dec',
+        month: 'december',
+        short: 'dec',
+        label: 'box plots',
+        title: 'box plots',
+        bg: '#1E7A4D',
+        fortune: 'You will celebrate your full range—highs, growth, and surprises.',
+        challenge: 'List three things you finished in 2027 that once felt impossible.',
+        svg: `
+          <svg viewBox="0 0 120 144" xmlns="http://www.w3.org/2000/svg" class="w-full h-full block">
+            <rect width="120" height="144" fill="#1E7A4D"/>
+            <!-- Gift Box Plot 1 (Red) -->
+            <g stroke="#FAF5E6" stroke-width="2">
+              <line x1="26" y1="32" x2="26" y2="122"/>
+              <line x1="18" y1="32" x2="34" y2="32"/>
+              <line x1="18" y1="122" x2="34" y2="122"/>
+            </g>
+            <rect x="14" y="54" width="24" height="40" fill="#E63935"/>
+            <line x1="14" y1="74" x2="38" y2="74" stroke="#FAF5E6" stroke-width="3.5"/>
+            <path d="M26,54 C20,44 16,52 26,54 C36,52 32,44 26,54 Z" fill="#FCD12A"/>
+            <!-- Gift Box Plot 2 (Yellow) -->
+            <g stroke="#FAF5E6" stroke-width="2">
+              <line x1="60" y1="16" x2="60" y2="108"/>
+              <line x1="52" y1="16" x2="68" y2="16"/>
+              <line x1="52" y1="108" x2="68" y2="108"/>
+            </g>
+            <rect x="48" y="34" width="24" height="50" fill="#FCD12A"/>
+            <line x1="48" y1="58" x2="72" y2="58" stroke="#E63935" stroke-width="3.5"/>
+            <path d="M60,34 C54,24 50,32 60,34 C70,32 66,24 60,34 Z" fill="#E63935"/>
+            <!-- Gift Box Plot 3 (Cream) -->
+            <g stroke="#FAF5E6" stroke-width="2">
+              <line x1="94" y1="42" x2="94" y2="128"/>
+              <line x1="86" y1="42" x2="102" y2="42"/>
+              <line x1="86" y1="128" x2="102" y2="128"/>
+            </g>
+            <rect x="82" y="64" width="24" height="36" fill="#FAF5E6"/>
+            <line x1="82" y1="80" x2="106" y2="80" stroke="#222552" stroke-width="3.5"/>
+            <path d="M94,64 C88,54 84,62 94,64 C104,62 100,54 94,64 Z" fill="#6C41E5"/>
+          </svg>
+        `,
+      },
+    ];
+
+    // State
+    let selectedIndex = 2; // Default to March ("cluster map") matching screenshot
+    let currentRotation = 0;
+    let isSpinning = false;
+
+    // DOM References
+    const calendarGrid = document.getElementById('calendar-grid');
+    const wheelWedges = document.getElementById('wheel-wedges');
+    const marqueeDots = document.getElementById('marquee-dots');
+    const wheelRotor = document.getElementById('wheel-rotor');
+    const wheelContainer = document.getElementById('wheel-container');
+    const spinAgainBtn = document.getElementById('spin-again-btn');
+    const makeCardBtn = document.getElementById('make-card-btn');
+    const resultPreview = document.getElementById('result-preview');
+    const resultTitle = document.getElementById('result-title');
+    const resultFortune = document.getElementById('result-fortune');
+    const resultChallenge = document.getElementById('result-challenge');
+    const customPointInput = document.getElementById('custom-point-input');
+    const cardModal = document.getElementById('card-modal');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const closeModalX = document.getElementById('close-modal-x');
+    const downloadCardBtn = document.getElementById('download-card-btn');
+    const shareCardCanvas = document.getElementById('share-card-canvas');
+
+    // ---------------------------------------------------------
+    // 2. RENDER CALENDAR GRID
+    // ---------------------------------------------------------
+    function renderCalendarGrid() {
+      calendarGrid.innerHTML = CHARTS.map((item, idx) => `
+        <button
+          type="button"
+          data-idx="${idx}"
+          class="month-card group text-center focus:outline-none cursor-pointer"
+          aria-label="Select ${item.month} - ${item.label}"
+        >
+          <div class="w-full aspect-[120/144] rounded-[2px] overflow-hidden shadow-sm border border-black/5 bg-white">
+            ${item.svg}
+          </div>
+          <div class="mt-2 font-serif-display text-sm sm:text-[15px] font-semibold text-brandInk leading-tight group-hover:text-brandPurple transition-colors">
+            ${item.month}
+          </div>
+          <div class="text-[10.5px] sm:text-[11px] text-[#555555] leading-tight mt-0.5">
+            ${item.label}
+          </div>
+        </button>
+      `).join('');
+
+      calendarGrid.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          selectChartAndScroll(idx);
+        });
+      });
+    }
+
+    function selectChartAndScroll(idx) {
+      selectedIndex = idx;
+      updateResultCard(idx);
+      const section = document.getElementById('wheel-section');
+      section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // Align wheel smoothly to selected wedge
+      const sliceAngle = 360 / CHARTS.length;
+      const targetAngle = 360 - (idx * sliceAngle + sliceAngle / 2);
+      const currentMod = currentRotation % 360;
+      const delta = (targetAngle - currentMod + 360) % 360;
+      currentRotation += 360 + delta;
+      wheelRotor.style.transform = `rotate(${currentRotation}deg)`;
+    }
+
+    // ---------------------------------------------------------
+    // 3. BUILD SPINNING WHEEL SVG (12 WEDGES + MARQUEE DOTS)
+    // ---------------------------------------------------------
+    function buildWheel() {
+      const cx = 250;
+      const cy = 250;
+      const r = 222;
+      const count = CHARTS.length;
+      const sliceAngle = 360 / count;
+
+      // Marquee Yellow Dots around black rim
+      let dotsHTML = '';
+      for (let i = 0; i < 12; i++) {
+        const angle = ((i * 30) - 90) * (Math.PI / 180);
+        const dx = cx + 233 * Math.cos(angle);
+        const dy = cy + 233 * Math.sin(angle);
+        dotsHTML += `<circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4.5" fill="#FCD12A" class="marquee-dot-alt" />`;
+      }
+      marqueeDots.innerHTML = dotsHTML;
+
+      // Create 12 Wedges with clipped artwork
+      let defsHTML = '<defs>';
+      let wedgesHTML = '';
+
+      CHARTS.forEach((item, i) => {
+        const startDeg = i * sliceAngle - 90;
+        const endDeg = startDeg + sliceAngle;
+        const startRad = (startDeg * Math.PI) / 180;
+        const endRad = (endDeg * Math.PI) / 180;
+
+        const x1 = cx + r * Math.cos(startRad);
+        const y1 = cy + r * Math.sin(startRad);
+        const x2 = cx + r * Math.cos(endRad);
+        const y2 = cy + r * Math.sin(endRad);
+
+        const pathD = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+        const clipId = `wedge-clip-${i}`;
+        defsHTML += `<clipPath id="${clipId}"><path d="${pathD}"/></clipPath>`;
+
+        const midDeg = i * sliceAngle + sliceAngle / 2;
+
+        // Place mini SVG art oriented radially outward inside the wedge
+        wedgesHTML += `
+          <g clip-path="url(#${clipId})">
+            <path d="${pathD}" fill="${item.bg}" />
+            <g transform="translate(${cx}, ${cy}) rotate(${midDeg}) translate(-56, -220) scale(0.93)">
+              ${item.svg.replace(/<svg[^>]*>|<\/svg>/g, '')}
+            </g>
+            <path d="${pathD}" fill="none" stroke="#FFFFFF" stroke-width="3.5" />
+          </g>
+        `;
+      });
+
+      defsHTML += '</defs>';
+      wheelWedges.innerHTML = defsHTML + wedgesHTML;
+
+      // Initialize wheel pointing at March ("cluster map", index 2)
+      const initialTarget = 360 - (selectedIndex * sliceAngle + sliceAngle / 2);
+      currentRotation = initialTarget;
+      wheelRotor.style.transition = 'none';
+      wheelRotor.style.transform = `rotate(${currentRotation}deg)`;
+      requestAnimationFrame(() => {
+        wheelRotor.style.transition = 'transform 4.2s cubic-bezier(0.12, 0.85, 0.14, 1)';
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 4. UPDATE RESULT CARD
+    // ---------------------------------------------------------
+    function updateResultCard(idx) {
+      const item = CHARTS[idx];
+      resultPreview.innerHTML = item.svg;
+      resultTitle.textContent = item.title;
+      resultFortune.textContent = item.fortune;
+      resultChallenge.textContent = item.challenge;
+
+      // Small visual pulse
+      const card = document.getElementById('result-card');
+      card.classList.remove('animate-fade-up');
+      void card.offsetWidth;
+      card.classList.add('animate-fade-up');
+    }
+
+    // ---------------------------------------------------------
+    // 5. SPIN LOGIC
+    // ---------------------------------------------------------
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+
+      // Disable buttons briefly
+      spinAgainBtn.disabled = true;
+      spinAgainBtn.classList.add('opacity-60');
+
+      const count = CHARTS.length;
+      const sliceAngle = 360 / count;
+
+      // Pick a random new index
+      let targetIdx = Math.floor(Math.random() * count);
+      if (targetIdx === selectedIndex) {
+        targetIdx = (targetIdx + 1 + Math.floor(Math.random() * 5)) % count;
+      }
+
+      const desiredMod = (360 - (targetIdx * sliceAngle + sliceAngle / 2) + 360) % 360;
+      const currentMod = ((currentRotation % 360) + 360) % 360;
+      const extraSpins = 5 * 360;
+      const delta = extraSpins + ((desiredMod - currentMod + 360) % 360);
+
+      currentRotation += delta;
+      wheelRotor.style.transform = `rotate(${currentRotation}deg)`;
+
+      window.setTimeout(() => {
+        selectedIndex = targetIdx;
+        updateResultCard(selectedIndex);
+        isSpinning = false;
+        spinAgainBtn.disabled = false;
+        spinAgainBtn.classList.remove('opacity-60');
+      }, 4250);
+    }
+
+    // Event Listeners for Spinning
+    wheelContainer.addEventListener('click', spinWheel);
+    spinAgainBtn.addEventListener('click', spinWheel);
+
+    // ---------------------------------------------------------
+    // 6. SHAREABLE CARD MODAL & PNG CANVAS RENDERER
+    // ---------------------------------------------------------
+    function renderShareableCard() {
+      const item = CHARTS[selectedIndex];
+      const customText = customPointInput.value.trim();
+      const firstPoint = customText || item.challenge;
+
+      const ctx = shareCardCanvas.getContext('2d');
+      const W = shareCardCanvas.width;
+      const H = shareCardCanvas.height;
+
+      // Purple outer frame
+      ctx.fillStyle = '#6C41E5';
+      ctx.fillRect(0, 0, W, H);
+
+      // Inner Cream Card
+      ctx.fillStyle = '#FAF9F5';
+      ctx.fillRect(34, 34, W - 68, H - 68);
+
+      // Subtle border
+      ctx.strokeStyle = '#1A1A1A';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(34, 34, W - 68, H - 68);
+
+      // Load SVG artwork onto canvas
+      const svgString = item.svg.trim();
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+
+      img.onload = () => {
+        // Draw left poster illustration
+        ctx.drawImage(img, 76, 86, 310, 372);
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(76, 86, 310, 372);
+        URL.revokeObjectURL(url);
+
+        // Month caption under illustration
+        ctx.fillStyle = '#1A1A1A';
+        ctx.font = 'bold 26px "Playfair Display", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(item.month, 231, 502);
+        ctx.font = '18px Inter, sans-serif';
+        ctx.fillStyle = '#555555';
+        ctx.fillText(item.label, 231, 528);
+
+        // Right column text
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#6C41E5';
+        ctx.font = 'bold 16px Inter, sans-serif';
+        ctx.fillText('SPIN 2027  •  PURAN SINGH DIGITAL', 436, 114);
+
+        ctx.fillStyle = '#333333';
+        ctx.font = '500 24px Inter, sans-serif';
+        ctx.fillText('Your 2027 is a', 436, 174);
+
+        ctx.fillStyle = '#1A1A1A';
+        ctx.font = 'bold 58px "Playfair Display", Georgia, serif';
+        ctx.fillText(item.title, 436, 238);
+
+        // Fortune wrapped
+        ctx.fillStyle = '#222222';
+        ctx.font = '24px Inter, sans-serif';
+        wrapText(ctx, item.fortune, 436, 300, 560, 34);
+
+        // Divider
+        ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(436, 386);
+        ctx.lineTo(990, 386);
+        ctx.stroke();
+
+        // First Point label
+        ctx.fillStyle = '#1A1A1A';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.fillText('MY FIRST POINT FOR 2027', 436, 428);
+
+        // Yellow highlight pill behind text box
+        ctx.fillStyle = '#FCD12A';
+        ctx.fillRect(436, 448, 554, 88);
+        ctx.strokeStyle = '#1A1A1A';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(436, 448, 554, 88);
+
+        ctx.fillStyle = '#1A1A1A';
+        ctx.font = '600 23px Inter, sans-serif';
+        wrapText(ctx, firstPoint, 456, 486, 514, 30);
+
+        // Bottom signature
+        ctx.fillStyle = '#666666';
+        ctx.font = 'italic 16px "Playfair Display", Georgia, serif';
+        ctx.fillText('Happy New Year 2027 — more signal, less noise.', 436, 574);
+      };
+
+      img.src = url;
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      let currY = y;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          ctx.fillText(line.trim(), x, currY);
+          line = words[n] + ' ';
+          currY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), x, currY);
+    }
+
+    function openModal() {
+      renderShareableCard();
+      cardModal.classList.remove('hidden');
+      cardModal.classList.add('flex');
+    }
+
+    function closeModal() {
+      cardModal.classList.add('hidden');
+      cardModal.classList.remove('flex');
+    }
+
+    makeCardBtn.addEventListener('click', openModal);
+    closeModalBtn.addEventListener('click', closeModal);
+    closeModalX.addEventListener('click', closeModal);
+    cardModal.addEventListener('click', (e) => {
+      if (e.target === cardModal) closeModal();
+    });
+
+    downloadCardBtn.addEventListener('click', () => {
+      const item = CHARTS[selectedIndex];
+      const link = document.createElement('a');
+      link.download = `spin-2027-${item.id}-${item.label.replace(/\s+/g, '-')}.png`;
+      link.href = shareCardCanvas.toDataURL('image/png');
+      link.click();
+    });
+
+    // Keyboard escape to close modal
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !cardModal.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+
+    // ---------------------------------------------------------
+    // 7. INITIALIZE
+    // ---------------------------------------------------------
+    renderCalendarGrid();
+    buildWheel();
+    updateResultCard(selectedIndex);
+  </script>
+</body>
+</html>
